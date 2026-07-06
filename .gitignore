@@ -1,0 +1,61 @@
+# ─── Python ───────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+*.egg
+*.so
+
+# ─── 虚拟环境 ──────────────────────────────────────────────
+venv/
+.venv/
+env/
+.env*/
+
+# ─── 敏感信息（禁止提交） ──────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ─── 测试与覆盖率 ──────────────────────────────────────────
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+
+# ─── 运行时轨迹（最终提交时选择性纳入） ─────────────────────
+logs/
+!logs/.gitkeep
+
+# ─── IDE / 编辑器 ──────────────────────────────────────────
+.vscode/
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ─── 操作系统 ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.DS_Store
+
+# ─── 工具缓存 ──────────────────────────────────────────────
+.mypy_cache/
+.pylintrc
+.ruff_cache/
+.python-version
+
+# ─── 项目特定：备选方案产生的临时文件 ──────────────────────
+tmp/
+temp/
+*.bak
+*.orig
