@@ -115,7 +115,7 @@ class ReActCodeAgent(Agent):
         self.last_trace_path = self.logger.save(trace)
         return final
 
-    def _build_messages(self, task: str, scratchpad: list[str]) -> list[Message]:
+    def _build_messages(self, task: str, scratchpad: list[str]) -> list[Message | dict[str, str]]:
         tool_text = self.registry.describe()
         context = "\n".join(scratchpad[-24:])
         return [
