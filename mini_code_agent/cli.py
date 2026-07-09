@@ -11,11 +11,15 @@ from .config import Config
 from .llm import LLMClient, LLMError
 from .logger import TraceLogger
 from .tools import (
+    BackupFileTool,
+    ListBackupsTool,
     ListFilesTool,
     ReadFileTool,
+    RestoreFileTool,
     RunPythonTool,
     RunPytestTool,
     SearchTextTool,
+    ShowDiffTool,
     ToolRegistry,
     WriteFileTool,
 )
@@ -29,6 +33,10 @@ def build_registry(workspace: str | Path) -> ToolRegistry:
     registry.register(RunPythonTool(workspace))
     registry.register(RunPytestTool(workspace))
     registry.register(SearchTextTool(workspace))
+    registry.register(BackupFileTool(workspace))
+    registry.register(RestoreFileTool(workspace))
+    registry.register(ListBackupsTool(workspace))
+    registry.register(ShowDiffTool(workspace))
     return registry
 
 
