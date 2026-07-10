@@ -58,3 +58,7 @@ tmp/
 temp/
 *.bak
 *.orig
+
+# ─── Agent 运行时 ──────────────────────────────────────────
+.backups/
+.agent_backups/

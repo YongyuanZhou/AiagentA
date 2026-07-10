@@ -29,7 +29,7 @@ class SearchTextTool(Tool):
         paths = [root] if root.is_file() else [p for p in root.rglob("*") if p.is_file()]
         matches: list[str] = []
         for path in paths:
-            if any(part in {".git", "__pycache__", ".pytest_cache", "logs"} for part in path.parts):
+            if any(part in {".git", "__pycache__", ".pytest_cache", "logs", ".backups", ".agent_backups"} for part in path.parts):
                 continue
             try:
                 text = path.read_text(encoding="utf-8")
