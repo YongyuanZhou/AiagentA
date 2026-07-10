@@ -20,7 +20,7 @@ class Config:
     llm_api_key: str = "dummy-key"
     llm_model: str = "mock-code-model"
     llm_timeout: int = 60
-    max_steps: int = 10
+    max_steps: int = 20
     workspace: Path = Path(".")
     logs_dir: Path = Path("logs")
 
@@ -37,7 +37,7 @@ class Config:
             llm_api_key=os.getenv("LLM_API_KEY", "dummy-key"),
             llm_model=os.getenv("LLM_MODEL", os.getenv("LLM_MODEL_ID", "mock-code-model")),
             llm_timeout=int(os.getenv("LLM_TIMEOUT", "60")),
-            max_steps=int(os.getenv("CODE_AGENT_MAX_STEPS", "10")),
+            max_steps=int(os.getenv("CODE_AGENT_MAX_STEPS", "20")),
             workspace=workspace_path,
             logs_dir=logs_dir,
         )
