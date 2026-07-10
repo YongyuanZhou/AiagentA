@@ -112,12 +112,23 @@ class RestoreFileTool(Tool):
                 f"available backups for {self.policy.display(path)}: {avail_str}",
             )
 
+        # Auto-backup the current file before overwriting (safety net)
+        auto_backup_msg = ""
+        if path.exists():
+            ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S_%f")[:-3]
+            pre_restore = backup_folder / f"{ts}_pre_restore.bak"
+            backup_folder.mkdir(parents=True, exist_ok=True)
+            pre_restore.write_bytes(path.read_bytes())
+            auto_backup_msg = (
+                f" (current version auto-backed up as {pre_restore.name})"
+            )
+
         content = backup_path.read_bytes()
         path.write_bytes(content)
         return ToolResult(
             True,
-            f"restored {self.policy.display(path)} from {backup_name} "
-            f"({len(content)} bytes)",
+            f"restored {self.policy.display(path)} from {backup_name}"
+            f" ({len(content)} bytes){auto_backup_msg}",
         )
 
     def _list_backup_names(self, folder: Path) -> list[str]:
