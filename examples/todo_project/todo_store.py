@@ -34,3 +34,4 @@ def complete_task(path, task_id):
 
 def list_open_tasks(path):
     return [task for task in load_tasks(path) if not task["done"]]
+

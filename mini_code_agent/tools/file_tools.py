@@ -119,6 +119,17 @@ class EditFileTool(Tool):
                 f"Include more surrounding context lines in 'old' to make it unique.",
             )
 
+        # ── no-op guard: old == new would silently do nothing ──────
+        if old == new:
+            return ToolResult(
+                False,
+                f"old and new are identical — the edit would be a no-op.\n"
+                f"  old: {old!r}\n"
+                f"  new: {new!r}\n"
+                f"If you intended to change something, make sure the 'new' value differs "
+                f"from 'old' (e.g. fix case: `false` → `False`, `true` → `True`).",
+            )
+
         # ── perform the edit ──────────────────────────────────────
         new_text = text.replace(old, new, 1)
 

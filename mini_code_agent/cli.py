@@ -42,12 +42,12 @@ def build_registry(workspace: str | Path) -> ToolRegistry:
     return registry
 
 
-def build_agent(workspace: str | Path, config: Config | None = None) -> ReActCodeAgent:
+def build_agent(workspace: str | Path, config: Config | None = None, log_format: str = "json") -> ReActCodeAgent:
     cfg = config or Config.from_env(workspace)
     registry = build_registry(cfg.workspace)
     logger = TraceLogger(cfg.logs_dir)
     llm = LLMClient(cfg)
-    return ReActCodeAgent(llm=llm, registry=registry, logger=logger, max_steps=cfg.max_steps)
+    return ReActCodeAgent(llm=llm, registry=registry, logger=logger, max_steps=cfg.max_steps, log_format=log_format)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -61,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
     config = Config.from_env(args.workspace)
     if args.max_steps is not None:
         config.max_steps = args.max_steps
-    agent = build_agent(config.workspace, config)
+    agent = build_agent(config.workspace, config, log_format=args.log_format)
 
     print("Mini Code Agent")
     print(f"workspace: {config.workspace}")
