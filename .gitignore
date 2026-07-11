@@ -62,3 +62,5 @@ temp/
 # ─── Agent 运行时 ──────────────────────────────────────────
 .backups/
 .agent_backups/
+
+backups/
