@@ -19,7 +19,11 @@ class ReadFileTool(Tool):
         self.max_chars = max_chars
 
     def run(self, arguments: dict[str, Any]) -> ToolResult:
-        path = self.policy.resolve(arguments.get("path", ""))
+        raw_path = arguments.get("path", "")
+        if not raw_path:
+            return ToolResult(False, "missing required argument: path（请指定要读取的文件路径）")
+        path = self.policy.resolve(raw_path)
+
         if not path.exists():
             return ToolResult(False, f"file not found: {self.policy.display(path)}")
         if path.is_dir():
@@ -40,7 +44,10 @@ class WriteFileTool(Tool):
         self.policy = WorkspacePolicy(workspace)
 
     def run(self, arguments: dict[str, Any]) -> ToolResult:
-        path = self.policy.resolve(arguments.get("path", ""))
+        raw_path = arguments.get("path", "")
+        if not raw_path:
+            return ToolResult(False, "missing required argument: path（请指定要写入的文件路径）")
+        path = self.policy.resolve(raw_path)
         content = arguments.get("content")
         if content is None:
             return ToolResult(False, "missing required argument: content")
@@ -80,7 +87,10 @@ class EditFileTool(Tool):
     # ------------------------------------------------------------------
 
     def run(self, arguments: dict[str, Any]) -> ToolResult:
-        path = self.policy.resolve(arguments.get("path", ""))
+        raw_path = arguments.get("path", "")
+        if not raw_path:
+            return ToolResult(False, "missing required argument: path（请指定要编辑的文件路径）")
+        path = self.policy.resolve(raw_path)
         old = arguments.get("old")
         new = arguments.get("new")
 
