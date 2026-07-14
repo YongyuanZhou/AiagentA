@@ -6,7 +6,7 @@ import argparse
 from pathlib import Path
 import sys
 
-from .agent import ReActCodeAgent
+from .agent import PlanExecutorAgent, ReActCodeAgent
 from .config import Config
 from .llm import LLMClient, LLMError
 from .logger import TraceLogger
@@ -42,12 +42,23 @@ def build_registry(workspace: str | Path) -> ToolRegistry:
     return registry
 
 
-def build_agent(workspace: str | Path, config: Config | None = None, log_format: str = "json") -> ReActCodeAgent:
+def build_agent(
+    workspace: str | Path,
+    config: Config | None = None,
+    log_format: str = "json",
+    agent_type: str = "react",
+    max_steps: int | None = None,
+) -> ReActCodeAgent | PlanExecutorAgent:
     cfg = config or Config.from_env(workspace)
     registry = build_registry(cfg.workspace)
     logger = TraceLogger(cfg.logs_dir)
     llm = LLMClient(cfg)
-    return ReActCodeAgent(llm=llm, registry=registry, logger=logger, max_steps=cfg.max_steps, log_format=log_format)
+    kwargs = {"llm": llm, "registry": registry, "logger": logger, "log_format": log_format}
+    if max_steps is not None:
+        kwargs["max_steps"] = max_steps
+    if agent_type == "plan-executor":
+        return PlanExecutorAgent(**kwargs)
+    return ReActCodeAgent(**kwargs)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -56,16 +67,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--workspace", "-w", default=".", help="Workspace directory. Default: current directory.")
     parser.add_argument("--max-steps", type=int, default=None, help="Override CODE_AGENT_MAX_STEPS.")
     parser.add_argument("--log-format", choices=["json", "md"], default="json", help="Trace format for interactive runs.")
+    parser.add_argument("--agent", choices=["react", "plan-executor"], default="react", help="Agent type to use.")
     args = parser.parse_args(argv)
 
     config = Config.from_env(args.workspace)
-    if args.max_steps is not None:
-        config.max_steps = args.max_steps
-    agent = build_agent(config.workspace, config, log_format=args.log_format)
+    agent = build_agent(
+        config.workspace, config,
+        log_format=args.log_format,
+        agent_type=args.agent,
+        max_steps=args.max_steps,
+    )
 
     print("Mini Code Agent")
     print(f"workspace: {config.workspace}")
     print(f"llm_mode: {config.llm_mode}")
+    print(f"agent: {args.agent}")
     print(f"tools: {', '.join(agent.registry.names())}")
     print("commands: :quit, :tools")
 
@@ -90,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         _run_once(agent, task)
 
 
-def _run_once(agent: ReActCodeAgent, task: str) -> int:
+def _run_once(agent: ReActCodeAgent | PlanExecutorAgent, task: str) -> int:
     try:
         answer = agent.run(task)
     except LLMError as exc:
